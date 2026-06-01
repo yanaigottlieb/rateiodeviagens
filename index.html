@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divisor de Gastos de Viagem</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.1.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f8f8f6;--bg3:#f1efe8;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.2);
+  --radius:8px;--radius-lg:12px;
+  --success:#3b6d11;--success-bg:#eaf3de;
+  --danger:#a32d2d;--danger-bg:#fcebeb;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1e1e1e;--bg2:#2a2a2a;--bg3:#333;
+  --text:#f0f0f0;--text2:#aaa;--text3:#777;
+  --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.25);
+  --success:#97c459;--success-bg:#1a2e0a;
+  --danger:#f09595;--danger-bg:#2d1010;
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh}
+.app{max-width:480px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative}
+.screen{display:none;padding:1rem}
+.screen.active{display:block}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:0.75rem 1rem;background:var(--bg);border-bottom:0.5px solid var(--border);position:sticky;top:0;z-index:10}
+.nav-title{font-size:16px;font-weight:500}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:0.5px solid var(--border2);border-radius:var(--radius);background:transparent;color:var(--text);font-size:14px;cursor:pointer;transition:background 0.15s;font-family:inherit}
+.btn:hover{background:var(--bg2)}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn-primary:hover{opacity:0.85}
+.btn-danger{color:var(--danger)}
+.btn-sm{padding:5px 10px;font-size:13px}
+input,select{width:100%;padding:9px 12px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit}
+input:focus,select:focus{outline:none;box-shadow:0 0 0 2px var(--border2)}
+label{font-size:13px;color:var(--text2);display:block;margin-bottom:4px}
+.field{margin-bottom:14px}
+.row{display:flex;gap:8px;align-items:center}
+.section-title{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin:1.25rem 0 8px}
+.section-title:first-child{margin-top:0}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{padding:5px 12px;border-radius:99px;border:0.5px solid var(--border2);font-size:13px;cursor:pointer;background:transparent;color:var(--text);transition:all 0.1s;font-family:inherit}
+.chip.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:500}
+.balance-pos{color:var(--success);font-weight:500}
+.balance-neg{color:var(--danger);font-weight:500}
+.summary-table{width:100%;font-size:13px;border-collapse:collapse}
+.summary-table td{padding:8px 0;border-bottom:0.5px solid var(--border)}
+.summary-table tr:last-child td{border-bottom:none}
+.transfer-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.transfer-row:last-child{border-bottom:none}
+.metric{background:var(--bg2);border-radius:var(--radius);padding:12px;flex:1;text-align:center}
+.metric-val{font-size:18px;font-weight:500}
+.metric-lbl{font-size:11px;color:var(--text2);margin-top:2px}
+.expense-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--border)}
+.expense-item:last-child{border-bottom:none}
+.cat-icon{width:38px;height:38px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.hero{text-align:center;padding:3rem 1rem 2rem}
+.hero h1{font-size:24px;font-weight:500;margin-bottom:8px}
+.hero p{color:var(--text2);font-size:14px;line-height:1.6}
+.progress-bar{height:4px;background:var(--bg2);border-radius:2px;margin-top:4px;overflow:hidden}
+.progress-fill{height:100%;background:var(--text);border-radius:2px}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text2);font-size:14px}
+.empty i{font-size:44px;display:block;margin-bottom:10px;color:var(--text3)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HOME -->
+<div id="s-home" class="screen active">
+  <div class="hero">
+    <i class="ti ti-plane" style="font-size:48px;color:var(--text2);display:block;margin-bottom:12px"></i>
+    <h1>Divisor de Viagem</h1>
+    <p>Lance os gastos da viagem e calcule automaticamente o rateio entre todos.</p>
+  </div>
+  <div style="padding:0 1rem 2rem">
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="goTo('s-setup')">
+      <i class="ti ti-plus"></i> Nova viagem
+    </button>
+    <div id="saved-trips" style="margin-top:16px"></div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div id="s-setup" class="screen">
+  <div class="nav">
+    <button class="btn btn-sm" onclick="goTo('s-home')"><i class="ti ti-arrow-left"></i> Voltar</button>
+    <span class="nav-title">Nova viagem</span>
+    <div style="width:70px"></div>
+  </div>
+  <div style="padding:1rem">
+  <div class="card">
+    <div class="field">
+      <label>Nome da viagem</label>
+      <input id="trip-name" placeholder="Ex: Europa 2025" />
+    </div>
+    <div class="field">
+      <label>Moeda</label>
+      <select id="trip-currency">
+        <option value="R$">R$ – Real Brasileiro</option>
+        <option value="€">€ – Euro</option>
+        <option value="US$">US$ – Dólar</option>
+        <option value="£">£ – Libra</option>
+        <option value="ARS$">ARS$ – Peso Argentino</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Viajantes</label>
+      <div class="row">
+        <input id="traveler-input" placeholder="Nome do viajante" style="flex:1" />
+        <button class="btn" onclick="addTraveler()"><i class="ti ti-plus"></i></button>
+      </div>
+      <div id="traveler-list" class="chip-row"></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="startTrip()">
+      <i class="ti ti-check"></i> Criar viagem
+    </button>
+  </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="s-main" class="screen">
+  <div class="nav">
+    <span id="trip-name-display" style="font-size:16px;font-weight:500"></span>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-sm" onclick="goTo('s-summary')"><i class="ti ti-chart-bar"></i> Rateio</button>
+      <button class="btn btn-sm btn-primary" onclick="goTo('s-add')"><i class="ti ti-plus"></i> Gasto</button>
+    </div>
+  </div>
+  <div style="padding:1rem">
+  <div style="display:flex;gap:8px;margin-bottom:16px" id="metrics-bar"></div>
+  <div class="section-title">Gastos lançados</div>
+  <div class="card" style="padding:0 1.25rem">
+    <div id="expense-list"></div>
+    <div id="empty-state" class="empty"><i class="ti ti-receipt"></i>Nenhum gasto ainda.<br>Toque em "+ Gasto" para começar.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ADD EXPENSE -->
+<div id="s-add" class="screen">
+  <div class="nav">
+    <button class="btn btn-sm" onclick="goTo('s-main')"><i class="ti ti-arrow-left"></i> Voltar</button>
+    <span class="nav-title">Lançar gasto</span>
+    <div style="width:70px"></div>
+  </div>
+  <div style="padding:1rem">
+  <div class="card">
+    <div class="field">
+      <label>Descrição</label>
+      <input id="exp-desc" placeholder="Ex: Jantar no restaurante" />
+    </div>
+    <div class="field">
+      <label>Valor</label>
+      <input id="exp-amount" type="number" min="0" step="0.01" placeholder="0,00" />
+    </div>
+    <div class="field">
+      <label>Categoria</label>
+      <div class="chip-row" id="cat-chips"></div>
+    </div>
+    <div class="field">
+      <label>Pago por</label>
+      <select id="exp-paidby"></select>
+    </div>
+    <div class="field">
+      <label>Dividir entre</label>
+      <div class="chip-row" id="split-chips"></div>
+    </div>
+    <div class="field">
+      <label>Data</label>
+      <input id="exp-date" type="date" />
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveExpense()">
+      <i class="ti ti-check"></i> Salvar gasto
+    </button>
+  </div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="s-summary" class="screen">
+  <div class="nav">
+    <button class="btn btn-sm" onclick="goTo('s-main')"><i class="ti ti-arrow-left"></i> Voltar</button>
+    <span class="nav-title">Rateio final</span>
+    <div style="width:70px"></div>
+  </div>
+  <div style="padding:1rem">
+  <div class="section-title">Saldo por pessoa</div>
+  <div class="card" id="balance-cards" style="padding:0 1.25rem"></div>
+  <div class="section-title">Transferências sugeridas</div>
+  <div class="card" id="transfer-list" style="padding:0 1.25rem"></div>
+  <div class="section-title">Gastos por categoria</div>
+  <div class="card" id="cat-summary" style="padding:0 1.25rem"></div>
+  </div>
+</div>
+
+</div>
+<script>
+const AVATARBG=['#E6F1FB','#FAECE7','#EAF3DE','#FAEEDA','#EEEDFE','#FBEAF0','#E1F5EE','#F1EFE8']
+const AVATARTX=['#0C447C','#993C1D','#3B6D11','#854F0B','#3C3489','#72243E','#0F6E56','#5F5E5A']
+const CATS=[
+  {k:'food',label:'Alimentação',icon:'🍽️'},
+  {k:'transport',label:'Transporte',icon:'🚗'},
+  {k:'accommodation',label:'Hospedagem',icon:'🏨'},
+  {k:'tour',label:'Passeio',icon:'🎭'},
+  {k:'shopping',label:'Compras',icon:'🛍️'},
+  {k:'other',label:'Outros',icon:'💼'},
+]
+let state={tripName:'',currency:'R$',travelers:[],expenses:[],selCat:'other',selSplit:[]}
+
+function save(){localStorage.setItem('trip_state',JSON.stringify(state))}
+function load(){
+  const s=localStorage.getItem('trip_state')
+  if(s){state=JSON.parse(s)}
+}
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'))
+  document.getElementById(id).classList.add('active')
+  window.scrollTo(0,0)
+  if(id==='s-main')renderMain()
+  if(id==='s-add')renderAddForm()
+  if(id==='s-summary')renderSummary()
+  if(id==='s-home')renderHome()
+}
+
+function renderHome(){
+  const el=document.getElementById('saved-trips')
+  if(state.tripName){
+    const total=state.expenses.reduce((s,e)=>s+e.amount,0)
+    el.innerHTML=`<div class="section-title">Viagem em andamento</div>
+    <div class="card" style="cursor:pointer" onclick="goTo('s-main')">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:15px;font-weight:500">${state.tripName}</div>
+          <div style="font-size:13px;color:var(--text2);margin-top:2px">${state.travelers.length} viajantes · ${state.expenses.length} gastos · ${state.currency} ${total.toFixed(2)}</div>
+        </div>
+        <i class="ti ti-arrow-right" style="color:var(--text3)"></i>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-danger" style="margin-top:8px" onclick="resetTrip()">
+      <i class="ti ti-trash"></i> Apagar viagem atual
+    </button>`
+  } else { el.innerHTML='' }
+}
+
+function resetTrip(){
+  if(!confirm('Apagar a viagem atual e todos os gastos?'))return
+  state={tripName:'',currency:'R$',travelers:[],expenses:[],selCat:'other',selSplit:[]}
+  save(); renderHome()
+}
+
+function addTraveler(){
+  const inp=document.getElementById('traveler-input')
+  const name=inp.value.trim()
+  if(!name||state.travelers.includes(name)){inp.value='';return}
+  state.travelers.push(name); inp.value=''; renderTravelerList()
+}
+
+function removeTraveler(name){
+  state.travelers=state.travelers.filter(t=>t!==name); renderTravelerList()
+}
+
+function renderTravelerList(){
+  const el=document.getElementById('traveler-list')
+  el.innerHTML=state.travelers.map((t,i)=>`
+    <span class="tag" style="background:${AVATARBG[i%8]};color:${AVATARTX[i%8]}">
+      ${t}
+      <span style="cursor:pointer;font-size:15px;margin-left:2px" onclick="removeTraveler('${t}')">×</span>
+    </span>`).join('')
+}
+
+function startTrip(){
+  const name=document.getElementById('trip-name').value.trim()
+  if(!name){alert('Digite o nome da viagem');return}
+  if(state.travelers.length<2){alert('Adicione pelo menos 2 viajantes');return}
+  state.tripName=name
+  state.currency=document.getElementById('trip-currency').value
+  document.getElementById('trip-name-display').textContent=name
+  save(); goTo('s-main')
+}
+
+function renderMain(){
+  document.getElementById('trip-name-display').textContent=state.tripName
+  const total=state.expenses.reduce((s,e)=>s+e.amount,0)
+  document.getElementById('metrics-bar').innerHTML=`
+    <div class="metric"><div class="metric-val">${state.currency} ${total.toFixed(2)}</div><div class="metric-lbl">Total</div></div>
+    <div class="metric"><div class="metric-val">${state.expenses.length}</div><div class="metric-lbl">Gastos</div></div>
+    <div class="metric"><div class="metric-val">${state.travelers.length}</div><div class="metric-lbl">Pessoas</div></div>`
+  const el=document.getElementById('expense-list')
+  const em=document.getElementById('empty-state')
+  if(!state.expenses.length){el.innerHTML='';em.style.display='block';return}
+  em.style.display='none'
+  el.innerHTML=state.expenses.map((e,idx)=>{
+    const cat=CATS.find(c=>c.k===e.cat)||CATS[5]
+    const pi=state.travelers.indexOf(e.paidBy)
+    return `<div class="expense-item">
+      <div class="cat-icon" style="background:${AVATARBG[pi%8]}">${cat.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.desc}</div>
+        <div style="font-size:12px;color:var(--text2)">${e.date} · ${e.paidBy} · ${e.split.length} pessoas</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:14px;font-weight:500">${state.currency} ${e.amount.toFixed(2)}</div>
+        <button class="btn btn-sm btn-danger" onclick="deleteExpense(${idx})" style="margin-top:2px"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>`}).join('')
+}
+
+function renderAddForm(){
+  document.getElementById('exp-date').value=new Date().toISOString().split('T')[0]
+  document.getElementById('exp-desc').value=''
+  document.getElementById('exp-amount').value=''
+  document.getElementById('cat-chips').innerHTML=CATS.map(c=>`
+    <button class="chip ${state.selCat===c.k?'sel':''}" onclick="selCat('${c.k}')">${c.icon} ${c.label}</button>`).join('')
+  document.getElementById('exp-paidby').innerHTML=state.travelers.map(t=>`<option>${t}</option>`).join('')
+  state.selSplit=[...state.travelers]
+  renderSplitChips()
+}
+
+function selCat(k){
+  state.selCat=k
+  document.querySelectorAll('#cat-chips .chip').forEach(c=>{
+    const cat=CATS.find(x=>x.k===k)
+    c.classList.toggle('sel',c.textContent.trim().includes(cat.label))
+  })
+}
+
+function renderSplitChips(){
+  document.getElementById('split-chips').innerHTML=state.travelers.map(t=>`
+    <button class="chip ${state.selSplit.includes(t)?'sel':''}" onclick="toggleSplit('${t}')">${t}</button>`).join('')
+}
+
+function toggleSplit(name){
+  if(state.selSplit.includes(name)){
+    if(state.selSplit.length===1)return
+    state.selSplit=state.selSplit.filter(t=>t!==name)
+  } else { state.selSplit.push(name) }
+  renderSplitChips()
+}
+
+function saveExpense(){
+  const desc=document.getElementById('exp-desc').value.trim()
+  const amount=parseFloat(document.getElementById('exp-amount').value)
+  const paidBy=document.getElementById('exp-paidby').value
+  const date=document.getElementById('exp-date').value
+  if(!desc){alert('Digite a descrição');return}
+  if(!amount||amount<=0){alert('Digite um valor válido');return}
+  state.expenses.push({desc,amount,cat:state.selCat,paidBy,split:[...state.selSplit],date})
+  save(); goTo('s-main')
+}
+
+function deleteExpense(idx){
+  if(!confirm('Excluir este gasto?'))return
+  state.expenses.splice(idx,1); save(); renderMain()
+}
+
+function renderSummary(){
+  const paid={},owed={}
+  state.travelers.forEach(t=>{paid[t]=0;owed[t]=0})
+  state.expenses.forEach(e=>{
+    paid[e.paidBy]+=e.amount
+    const share=e.amount/e.split.length
+    e.split.forEach(t=>{owed[t]+=share})
+  })
+  const balance={}
+  state.travelers.forEach(t=>{balance[t]=paid[t]-owed[t]})
+  const total=state.expenses.reduce((s,e)=>s+e.amount,0)
+
+  document.getElementById('balance-cards').innerHTML=`
+    <table class="summary-table">
+      <tr style="font-size:11px;color:var(--text3)"><td>Viajante</td><td style="text-align:right">Pagou</td><td style="text-align:right">Deve</td><td style="text-align:right">Saldo</td></tr>`+
+    state.travelers.map((t,i)=>{
+      const b=balance[t],cls=b>=0?'balance-pos':'balance-neg'
+      return `<tr>
+        <td><div style="display:flex;align-items:center;gap:8px;padding:2px 0">
+          <div class="avatar" style="background:${AVATARBG[i%8]};color:${AVATARTX[i%8]};font-size:11px;width:28px;height:28px">${t.slice(0,2).toUpperCase()}</div>
+          <span style="font-size:13px">${t}</span></div></td>
+        <td style="text-align:right;font-size:13px">${state.currency} ${paid[t].toFixed(2)}</td>
+        <td style="text-align:right;font-size:13px">${state.currency} ${owed[t].toFixed(2)}</td>
+        <td style="text-align:right;font-size:14px" class="${cls}">${b>=0?'+':''}${state.currency} ${Math.abs(b).toFixed(2)}</td>
+      </tr>`}).join('')+'</table>'
+
+  const debtors=state.travelers.filter(t=>balance[t]<-0.01).map(t=>({name:t,amt:-balance[t]}))
+  const creditors=state.travelers.filter(t=>balance[t]>0.01).map(t=>({name:t,amt:balance[t]}))
+  const transfers=[]
+  let d=[...debtors.map(x=>({...x}))],c=[...creditors.map(x=>({...x}))]
+  while(d.length&&c.length){
+    const deb=d[0],cred=c[0],amt=Math.min(deb.amt,cred.amt)
+    if(amt>0.01)transfers.push({from:deb.name,to:cred.name,amt})
+    deb.amt-=amt;cred.amt-=amt
+    if(deb.amt<0.01)d.shift()
+    if(cred.amt<0.01)c.shift()
+  }
+
+  const tl=document.getElementById('transfer-list')
+  tl.innerHTML=transfers.length===0
+    ?'<p style="font-size:14px;color:var(--text2);text-align:center;padding:12px 0">✅ Tudo certo! Nenhuma transferência necessária.</p>'
+    :transfers.map(tr=>{
+      const fi=state.travelers.indexOf(tr.from),ti=state.travelers.indexOf(tr.to)
+      return `<div class="transfer-row">
+        <div class="avatar" style="background:${AVATARBG[fi%8]};color:${AVATARTX[fi%8]};font-size:11px;width:28px;height:28px">${tr.from.slice(0,2).toUpperCase()}</div>
+        <span style="font-size:13px">${tr.from}</span>
+        <i class="ti ti-arrow-right" style="color:var(--text3);font-size:14px"></i>
+        <div class="avatar" style="background:${AVATARBG[ti%8]};color:${AVATARTX[ti%8]};font-size:11px;width:28px;height:28px">${tr.to.slice(0,2).toUpperCase()}</div>
+        <span style="font-size:13px">${tr.to}</span>
+        <span style="margin-left:auto;font-size:14px;font-weight:500">${state.currency} ${tr.amt.toFixed(2)}</span>
+      </div>`}).join('')
+
+  const catTotals={}
+  state.expenses.forEach(e=>{catTotals[e.cat]=(catTotals[e.cat]||0)+e.amount})
+  document.getElementById('cat-summary').innerHTML=!Object.keys(catTotals).length
+    ?'<p style="font-size:14px;color:var(--text2);padding:12px 0">Sem gastos registrados.</p>'
+    :Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{
+      const cat=CATS.find(c=>c.k===k)||CATS[5]
+      const pct=total>0?Math.round(v/total*100):0
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border)">
+        <span style="font-size:22px">${cat.icon}</span>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500">${cat.label}</div>
+          <div class="progress-bar" style="margin-top:4px"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:13px;font-weight:500">${state.currency} ${v.toFixed(2)}</div>
+          <div style="font-size:11px;color:var(--text2)">${pct}%</div>
+        </div>
+      </div>`}).join('')
+}
+
+document.getElementById('traveler-input').addEventListener('keydown',e=>{if(e.key==='Enter')addTraveler()})
+load()
+renderHome()
+</script>
+</body>
+</html>
